@@ -1,0 +1,71 @@
+from database.db import conectar_db
+from funciones_notas.limpiar import limpiar_pantalla
+
+
+# Función para mostrar las notas
+def marcar_completada():
+    limpiar_pantalla()
+
+    print("""
+    ███╗░░██╗░█████╗░████████╗░█████╗░░██████╗  ██████╗░██████╗░
+    ████╗░██║██╔══██╗╚══██╔══╝██╔══██╗██╔════╝  ██╔══██╗██╔══██╗
+    ██╔██╗██║██║░░██║░░░██║░░░███████║╚█████╗░  ██║░░██║██████╦╝
+    ██║╚████║██║░░██║░░░██║░░░██╔══██║░╚═══██╗  ██║░░██║██╔══██╗
+    ██║░╚███║╚█████╔╝░░░██║░░░██║░░██║██████╔╝  ██████╔╝██████╦╝
+    ╚═╝░░╚══╝░╚════╝░░░░╚═╝░░░╚═╝░░╚═╝╚═════╝░  ╚═════╝░╚═════╝░""")
+
+    print("""\n\t   [ + ]  M A R C A R  C O M P L E T A D A  [ + ]""")
+
+    
+    conn = conectar_db()
+    cursor = conn.cursor()
+
+    # Mostrar todas las notas que estan Pendientes
+    resultado = cursor.execute("SELECT * FROM notas WHERE estado = 'Pendiente' AND papelera = 0").fetchall()
+
+    if resultado:
+        print("")
+        for nota in resultado:
+            print(f"\n\nID          : {nota[0]}")
+            print(f"Título      : {nota[1]}")
+            print(f"Contenido   : {nota[2]}")
+            print(f"Categoría   : {nota[3]}")
+            print(f"Prioridad   : {nota[4]}")
+            print(f"Estado      : {nota[5]}")
+            print(f"Creada      : {nota[6]}")
+            print(f"Actualizada : {nota[7]}")
+
+        try:
+            id = int(input("\n\n[ + ] Seleccione el ID: "))
+
+            nota = cursor.execute("SELECT * FROM notas WHERE id = ?", (id,)).fetchall()
+
+            
+            if nota:
+                cursor.execute("UPDATE notas SET estado = 'Completada' WHERE id = ?", (id,))
+
+                print("\n\n[ ! ] La nota se marcó 'Completada' correctamente")
+                input("\n[ ! ] ENTER para continuar...\n")
+
+                conn.commit()
+                conn.close()
+            
+            else:
+                conn.close()
+
+                print("\n\n[ ! ] El ID no existe")
+                input("\n[ ! ] ENTER para continuar...\n")
+
+            
+        except ValueError:
+            conn.close()
+
+            print("\n\n[ ! ] Debes digitar un número entero")
+            input("\n[ ! ] ENTER para continuar...\n")
+
+
+    else:
+        conn.close()
+
+        print("\n\n[ ! ] No hay nada que mostrar")
+        input("\n[ ! ] ENTER para continuar...\n")
